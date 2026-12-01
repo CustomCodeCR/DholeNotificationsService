@@ -1,3 +1,7 @@
+## [1.9.5] - 2026-12-01
+
+- Selectively backport hosted exact-image builds, verified artifact download with retry, host lease, dedicated runner and SLO telemetry. Preserve master business baseline and runtime gates.
+
 ## [1.9.1] - 2026-11-23 (DH-20261123-EMAIL-BRAND-433 · identidad Castro Fallas en correos)
 
 - PATCH: reemplaza verde por rojo corporativo #A80E18 en la plantilla compartida de Notifications, con títulos y textos en tonos neutros.
