@@ -1,3 +1,7 @@
+## [1.10.0] - 2026-12-02
+
+- Add opt-in transactional Analytics notification message/delivery change hints and dedicated publisher. No recipients, addresses, body or provider errors. Existing notification delivery remains unchanged; direct SQL coverage, owner reconciliation and CI/staging pending.
+
 ## [1.9.4] - 2026-12-01
 
 - Offload staging image build and existing predeploy tests to GitHub-hosted CI, verify exact commit artifacts and retain existing host lease and runtime validation. Candidate only; production unchanged.

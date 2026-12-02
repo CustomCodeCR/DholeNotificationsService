@@ -36,6 +36,7 @@ builder.Services.AddCustomCodeRedisStreamHandler<VersionUpdatePreferenceChangedH
 builder.Services.AddCustomCodeRedisStreamHandler<MeetingRequestedStreamHandler>();
 builder.Services.AddCustomCodeRedisStreamHandler<MeetingConfirmedStreamHandler>();
 builder.Services.AddHostedService<NotificationProcessingWorker>();
+builder.Services.AddHostedService<AnalyticsOutboxPublisher>();
 
 var host = builder.Build();
 await host.RunAsync();
