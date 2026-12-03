@@ -25,6 +25,6 @@ internal sealed class UserProfileChangedHandler(SystemNotificationRealtimeBus bu
         cancellationToken.ThrowIfCancellationRequested();
         await bus.PublishAsync(new SystemNotificationPush(
             eventId, eventId, userId, "system.user-profile.changed", null, null,
-            null, "UserProfile", null, DateTime.UtcNow));
+            "{}", "UserProfile", null, DateTime.UtcNow));
     }
 }
