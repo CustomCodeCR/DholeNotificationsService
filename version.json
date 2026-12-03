@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeNotificationsService",
-  "version": "1.9.4",
-  "ecosystemVersion": "1.162.4",
-  "releaseId": "DH-20261201-DEPLOY-HOSTED-BUILD-WAVE2",
+  "version": "1.9.6",
+  "ecosystemVersion": "1.188.2",
+  "releaseId": "DH-20261203-AUTH-PROFILE-REALTIME-COMPAT",
   "releaseStatus": "candidate-ci-staging-pending",
-  "businessReleaseId": "DH-20261201-DEPLOY-HOSTED-BUILD-WAVE2"
+  "businessReleaseId": "DH-20261203-AUTH-PROFILE-REALTIME-COMPAT"
 }
