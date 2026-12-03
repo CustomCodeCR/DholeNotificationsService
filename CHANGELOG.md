@@ -1,3 +1,7 @@
+## [1.9.6] - 2026-12-03
+
+- Relay owner-targeted profile invalidations via the existing private SignalR notification channel without creating inbox entries. No preference or image payload.
+
 ## [1.9.5] - 2026-12-01
 
 - Selectively backport hosted exact-image builds, verified artifact download with retry, host lease, dedicated runner and SLO telemetry. Preserve master business baseline and runtime gates.
