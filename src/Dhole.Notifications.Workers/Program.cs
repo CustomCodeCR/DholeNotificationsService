@@ -33,6 +33,7 @@ builder.Services.AddCustomCodeRedisStreams(builder.Configuration);
 builder.Services.AddCustomCodeRedisStreamConsumerBackgroundService();
 builder.Services.AddCustomCodeRedisStreamHandler<NotificationRequestedStreamHandler>();
 builder.Services.AddCustomCodeRedisStreamHandler<VersionUpdatePreferenceChangedHandler>();
+builder.Services.AddCustomCodeRedisStreamHandler<UserProfileChangedHandler>();
 builder.Services.AddHostedService<NotificationProcessingWorker>();
 
 var host = builder.Build();
