@@ -1,3 +1,7 @@
+## [1.9.6] - 2026-12-03
+
+- Relay owner-targeted profile invalidations via the existing private SignalR notification channel without creating inbox entries. No preference or image payload.
+
 ## [1.9.4] - 2026-12-01
 
 - Offload staging image build and existing predeploy tests to GitHub-hosted CI, verify exact commit artifacts and retain existing host lease and runtime validation. Candidate only; production unchanged.
