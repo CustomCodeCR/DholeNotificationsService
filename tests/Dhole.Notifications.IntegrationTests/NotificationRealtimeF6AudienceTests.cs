@@ -104,6 +104,30 @@ public sealed class NotificationRealtimeF6AudienceTests
     }
 
     [TestMethod]
+    public void Courier_events_are_owner_authorized_and_reject_mismatched_ids()
+    {
+        foreach (var (kind,id,expectedPath) in new[] {
+            ("miami-locker",Guid.NewGuid(),"/api/courier/miami-lockers/{id}/realtime-access"),
+            ("sequence",ResourceRealtimePolicy.CourierSequenceId,"/api/courier/miami-lockers/sequence")
+        })
+        {
+            var evt=Guid.NewGuid();
+            var json=JsonSerializer.Serialize(new { eventId=evt, eventType=$"courier.{kind}.changed.v1",
+                schemaVersion=1,aggregateType=kind,aggregateId=id.ToString("D"),aggregateVersion=1,
+                occurredAtUtc=DateTimeOffset.UtcNow,producer="GalagoCourierService",audienceRef=$"courier:{kind}:{id:D}" });
+            Assert.IsTrue(NotificationsResourceStreamConsumer.TryParseEvent("dhole.courier.realtime.v1",evt.ToString("D"),json,out var push));
+            Assert.IsNotNull(push);
+            Assert.IsTrue(ResourceRealtimePolicy.TryCreate(push.Kind,id.ToString("D"),out var resource));
+            Assert.AreEqual(expectedPath.Replace("{id}",id.ToString("D")),ResourceRealtimePolicy.PathFor(resource));
+            Assert.IsTrue(ResourceRealtimePolicy.TryModuleFor(resource,out var module));
+            Assert.AreEqual("module.courier",module.Kind);
+            Assert.IsFalse(NotificationsResourceStreamConsumer.TryParseEvent("dhole.courier.realtime.v1",evt.ToString("D"),json.Replace("GalagoCourierService","Other"),out _));
+            Assert.IsFalse(NotificationsResourceStreamConsumer.TryParseEvent("dhole.courier.realtime.v1",evt.ToString("D"),json.Replace($"courier:{kind}:{id:D}",$"courier:{kind}:{Guid.NewGuid():D}"),out _));
+        }
+        Assert.IsFalse(ResourceRealtimePolicy.TryCreate("courier.sequence",Guid.NewGuid().ToString("D"),out _));
+    }
+
+    [TestMethod]
     public void Push_uses_only_server_validated_recipient_and_never_broadcasts()
     {
         var user = Guid.NewGuid();
