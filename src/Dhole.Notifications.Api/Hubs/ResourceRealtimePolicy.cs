@@ -19,6 +19,7 @@ public static class ResourceRealtimePolicy
     public static readonly Guid PricingRateListId = Guid.Parse("00000000-0000-4000-8000-000000000044");
     public static readonly Guid CrmAccountListId = Guid.Parse("00000000-0000-4000-8000-000000000045");
     public static readonly Guid CrmLeadListId = Guid.Parse("00000000-0000-4000-8000-000000000046");
+    public static readonly Guid SignatureListId = Guid.Parse("00000000-0000-4000-8000-000000000066");
     public static readonly Guid CourierSequenceId = Guid.Parse("00000000-0000-4000-8000-000000000065");
     private static readonly IReadOnlyDictionary<string, Guid> ModuleIds =
         new Dictionary<string, Guid>(StringComparer.Ordinal)
@@ -88,6 +89,7 @@ public static class ResourceRealtimePolicy
             ["content.item"] = "/api/content/items/{id}",
             ["content.menu"] = "/api/content/realtime-access/menu/{id}",
             ["content.setting"] = "/api/content/realtime-access/setting/{id}",
+            ["content.signature-list"] = "/api/content/email-signatures/realtime-access",
             ["courier.miami-locker"] = "/api/courier/miami-lockers/{id}/realtime-access",
             ["courier.sequence"] = "/api/courier/miami-lockers/sequence"
         };
@@ -108,6 +110,7 @@ public static class ResourceRealtimePolicy
             (kind == "pricing.rate-list" && guid != PricingRateListId) ||
             (kind == "crm.accountlist" && guid != CrmAccountListId) ||
             (kind == "crm.leadlist" && guid != CrmLeadListId) ||
+            (kind == "content.signature-list" && guid != SignatureListId) ||
             (kind == "courier.sequence" && guid != CourierSequenceId))
             return false;
         resource = new RealtimeResource(kind, guid);
