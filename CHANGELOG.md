@@ -1,3 +1,7 @@
+## [1.11.0] - 2026-12-04 · DH-20261204-SIGNATURES-ONLY-2000
+
+- Support fixed, owner-authorized corporate signature list invalidations through the existing NotificationsHub and Redis streams.
+
 ## [1.10.0] - 2026-12-04
 
 - Register Courier Redis resource stream and owner-authorized locker/sequence resources in existing NotificationsHub. Preserve fail-closed runtime flags and all previous audiences. CI/staging pending.
