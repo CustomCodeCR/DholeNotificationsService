@@ -1,3 +1,7 @@
+## [1.11.0] - 2026-12-04
+
+- Promote the authenticated resource realtime relay and fixed signature-list subscription from staging; preserve production approval interlocks and existing notification APIs.
+
 ## [1.9.6] - 2026-12-03
 
 - Relay owner-targeted profile invalidations via the existing private SignalR notification channel without creating inbox entries. No preference or image payload.
