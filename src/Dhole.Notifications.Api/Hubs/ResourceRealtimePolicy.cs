@@ -19,6 +19,7 @@ public static class ResourceRealtimePolicy
     public static readonly Guid PricingRateListId = Guid.Parse("00000000-0000-4000-8000-000000000044");
     public static readonly Guid CrmAccountListId = Guid.Parse("00000000-0000-4000-8000-000000000045");
     public static readonly Guid CrmLeadListId = Guid.Parse("00000000-0000-4000-8000-000000000046");
+    public static readonly Guid CourierSequenceId = Guid.Parse("00000000-0000-4000-8000-000000000065");
     private static readonly IReadOnlyDictionary<string, Guid> ModuleIds =
         new Dictionary<string, Guid>(StringComparer.Ordinal)
         {
@@ -34,7 +35,8 @@ public static class ResourceRealtimePolicy
             ["dynamics"] = Guid.Parse("00000000-0000-4000-8000-000000000060"),
             ["ai"] = Guid.Parse("00000000-0000-4000-8000-000000000061"),
             ["agent"] = Guid.Parse("00000000-0000-4000-8000-000000000062"),
-            ["content"] = Guid.Parse("00000000-0000-4000-8000-000000000063")
+            ["content"] = Guid.Parse("00000000-0000-4000-8000-000000000063"),
+            ["courier"] = Guid.Parse("00000000-0000-4000-8000-000000000064")
         };
 
     // Safe module-level notifications have fixed IDs; delivery is still
@@ -85,7 +87,9 @@ public static class ResourceRealtimePolicy
             ["agent.schedule"] = "/api/agents/schedules/{id}",
             ["content.item"] = "/api/content/items/{id}",
             ["content.menu"] = "/api/content/realtime-access/menu/{id}",
-            ["content.setting"] = "/api/content/realtime-access/setting/{id}"
+            ["content.setting"] = "/api/content/realtime-access/setting/{id}",
+            ["courier.miami-locker"] = "/api/courier/miami-lockers/{id}/realtime-access",
+            ["courier.sequence"] = "/api/courier/miami-lockers/sequence"
         };
 
     public static bool TryCreate(string? kind, string? id, out RealtimeResource resource)
@@ -103,7 +107,8 @@ public static class ResourceRealtimePolicy
             (kind == "pricing.cost-list" && guid != PricingCostListId) ||
             (kind == "pricing.rate-list" && guid != PricingRateListId) ||
             (kind == "crm.accountlist" && guid != CrmAccountListId) ||
-            (kind == "crm.leadlist" && guid != CrmLeadListId))
+            (kind == "crm.leadlist" && guid != CrmLeadListId) ||
+            (kind == "courier.sequence" && guid != CourierSequenceId))
             return false;
         resource = new RealtimeResource(kind, guid);
         return true;

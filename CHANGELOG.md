@@ -1,3 +1,7 @@
+## [1.10.0] - 2026-12-04
+
+- Register Courier Redis resource stream and owner-authorized locker/sequence resources in existing NotificationsHub. Preserve fail-closed runtime flags and all previous audiences. CI/staging pending.
+
 ## [1.9.6] - 2026-12-03
 
 - Relay owner-targeted profile invalidations via the existing private SignalR notification channel without creating inbox entries. No preference or image payload.

@@ -27,7 +27,8 @@ public sealed class NotificationsResourceStreamConsumer(
             ["dhole.dynamics.realtime.v1"] = ("dynamics", "DholeDynamicsConnectorService"),
             ["dhole.ai.realtime.v1"] = ("ai", "DholeAIService"),
             ["dhole.agent.realtime.v1"] = ("agent", "DholeAgentService"),
-            ["dhole.content.realtime.v1"] = ("content", "DholeContentService")
+            ["dhole.content.realtime.v1"] = ("content", "DholeContentService"),
+            ["dhole.courier.realtime.v1"] = ("courier", "GalagoCourierService")
         };
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
