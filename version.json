@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeNotificationsService",
-  "version": "1.11.0",
-  "ecosystemVersion": "2.0.0",
-  "releaseId": "DH-20261204-SIGNATURES-ONLY-2000",
+  "version": "1.11.1",
+  "ecosystemVersion": "3.1.2",
+  "releaseId": "DH-20261205-COURIER-PDF-ATTACHMENT-312",
   "releaseStatus": "candidate-ci-staging-pending",
-  "businessReleaseId": "DH-20261204-SIGNATURES-ONLY-2000"
+  "businessReleaseId": "DH-20261205-COURIER-PDF-ATTACHMENT-312"
 }

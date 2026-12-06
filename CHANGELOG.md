@@ -1,3 +1,7 @@
+## [1.11.1] - 2026-12-05
+
+- Require a single valid PDF for Courier assignment emails, including test assignments; reject missing or invalid attachments before SMTP and set explicit non-inline base64 MIME attachment encoding. Other notification types retain existing behavior.
+
 ## [1.11.0] - 2026-12-04 · DH-20261204-SIGNATURES-ONLY-2000
 
 - Support fixed, owner-authorized corporate signature list invalidations through the existing NotificationsHub and Redis streams.

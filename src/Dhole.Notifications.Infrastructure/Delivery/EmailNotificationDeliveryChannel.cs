@@ -107,8 +107,13 @@ public sealed class EmailNotificationDeliveryChannel(IOptions<EmailOptions> opti
 
     private static void AddAttachments(MailMessage mail, string? payloadJson, string notificationType)
     {
+        var requireAssignmentPdf = string.Equals(notificationType, "courier.miami-locker.assigned", StringComparison.OrdinalIgnoreCase);
         if (string.IsNullOrWhiteSpace(payloadJson) || payloadJson.Trim() == "{}")
+        {
+            if (requireAssignmentPdf)
+                throw new InvalidDataException("Courier assignment email requires its PDF attachment.");
             return;
+        }
 
         using var document = JsonDocument.Parse(payloadJson);
         var root = document.RootElement;
@@ -123,14 +128,15 @@ public sealed class EmailNotificationDeliveryChannel(IOptions<EmailOptions> opti
                 if (count > MaxAttachmentCount)
                     throw new InvalidDataException($"Email cannot contain more than {MaxAttachmentCount} attachments.");
 
-                AddAttachment(mail, attachment);
+                AddAttachment(mail, attachment, requireAssignmentPdf);
             }
 
-            return;
         }
+        else if (TryGet(root, "attachment", out var singleAttachment) && singleAttachment.ValueKind == JsonValueKind.Object)
+            AddAttachment(mail, singleAttachment, requireAssignmentPdf);
 
-        if (TryGet(root, "attachment", out var singleAttachment) && singleAttachment.ValueKind == JsonValueKind.Object)
-            AddAttachment(mail, singleAttachment);
+        if (requireAssignmentPdf && mail.Attachments.Count != 1)
+            throw new InvalidDataException("Courier assignment email requires exactly one PDF attachment.");
     }
 
     private static void AddCcRecipients(MailMessage mail, JsonElement payload, string notificationType)
@@ -180,7 +186,7 @@ public sealed class EmailNotificationDeliveryChannel(IOptions<EmailOptions> opti
         return string.Equals(normalizedName, "Castro Fallas", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static void AddAttachment(MailMessage mail, JsonElement element)
+    private static void AddAttachment(MailMessage mail, JsonElement element, bool requireAssignmentPdf)
     {
         if (element.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("Email attachment payload must be an object.");
@@ -202,10 +208,22 @@ public sealed class EmailNotificationDeliveryChannel(IOptions<EmailOptions> opti
         if (string.IsNullOrWhiteSpace(safeFileName))
             safeFileName = "attachment";
 
+        if (requireAssignmentPdf &&
+            (!safeFileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ||
+             !string.Equals(contentType, MediaTypeNames.Application.Pdf, StringComparison.OrdinalIgnoreCase) ||
+             content.Length < 5 || !content.AsSpan(0, 5).SequenceEqual("%PDF-"u8)))
+            throw new InvalidDataException("Courier assignment attachment must be a valid PDF.");
+
         var stream = new MemoryStream(content, writable: false);
         try
         {
-            mail.Attachments.Add(new Attachment(stream, safeFileName, contentType));
+            var attachment = new Attachment(stream, safeFileName, contentType);
+            if (requireAssignmentPdf)
+            {
+                attachment.ContentDisposition!.Inline = false;
+                attachment.TransferEncoding = TransferEncoding.Base64;
+            }
+            mail.Attachments.Add(attachment);
         }
         catch
         {
