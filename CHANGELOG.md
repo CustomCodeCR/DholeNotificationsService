@@ -1,3 +1,7 @@
+## [1.11.1] - 2026-12-05
+
+- Require a single valid PDF for Courier assignment emails, including test assignments; reject missing or invalid attachments before SMTP and set explicit non-inline base64 MIME attachment encoding. Other notification types retain existing behavior.
+
 ## [1.11.0] - 2026-12-04
 
 - Promote the authenticated resource realtime relay and fixed signature-list subscription from staging; preserve production approval interlocks and existing notification APIs.
