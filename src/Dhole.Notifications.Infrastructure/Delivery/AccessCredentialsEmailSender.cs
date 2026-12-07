@@ -34,9 +34,6 @@ public sealed class AccessCredentialsEmailSender(
         if (string.IsNullOrWhiteSpace(request.TemporaryPassword))
             throw new ArgumentException("TemporaryPassword is required.", nameof(request));
 
-        if (string.IsNullOrWhiteSpace(_credentialsOptions.AccessUrl))
-            throw new InvalidOperationException("Access credentials URL is not configured.");
-
         if (string.IsNullOrWhiteSpace(_credentialsOptions.SupportEmail))
             throw new InvalidOperationException("Access credentials support email is not configured.");
 
@@ -75,11 +72,45 @@ public sealed class AccessCredentialsEmailSender(
         cancellationToken.ThrowIfCancellationRequested();
     }
 
+    private string BuildSystemLinks(IReadOnlyCollection<string>? systems)
+    {
+        // Old callers retain the pre-existing ERP URL. New Auth responses always send the explicit grants.
+        var grants = systems ?? new[] { "erp" };
+        if (grants.Count == 0 || grants.Distinct(StringComparer.Ordinal).Count() != grants.Count)
+            throw new ArgumentException("At least one valid system grant is required.");
+        var links = new List<string>();
+        foreach (var system in grants)
+        {
+            var (label, url) = system switch
+            {
+                "erp" => ("Dhole ERP", _credentialsOptions.AccessUrl),
+                "courier" => ("Dhole Courier", _credentialsOptions.CourierAccessUrl),
+                "cloud" => ("Dhole Cloud", _credentialsOptions.CloudAccessUrl),
+                "x4" => ("Dhole X4", _credentialsOptions.X4AccessUrl),
+                _ => throw new ArgumentException("Unknown system grant.")
+            };
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                links.Add($"<p><strong>{label}:</strong> Acceso pendiente de configuración. Comuníquese con Tecnología.</p>");
+                continue;
+            }
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo))
+                throw new InvalidOperationException("The configured system access URL must be HTTPS.");
+            var safeUrl = WebUtility.HtmlEncode(uri.AbsoluteUri);
+            links.Add($"""
+                <p><a href="{safeUrl}" style="display:inline-block;background:#e53520;color:#ffffff;border-radius:8px;padding:12px 18px;font-weight:bold;text-decoration:none;">Ingresar a {label}</a></p>
+                <p>Acceso directo: <a href="{safeUrl}">{safeUrl}</a></p>
+                """);
+        }
+        return string.Join("\n", links);
+    }
+
     public string BuildBody(SendAccessCredentialsEmailRequest request)
     {
         var loginEmail = WebUtility.HtmlEncode(request.Email.Trim());
         var temporaryPassword = WebUtility.HtmlEncode(request.TemporaryPassword);
-        var accessUrl = WebUtility.HtmlEncode(_credentialsOptions.AccessUrl.Trim());
+        var systemLinks = BuildSystemLinks(request.Systems);
         var supportEmail = WebUtility.HtmlEncode(_credentialsOptions.SupportEmail.Trim());
 
         var content = $"""
@@ -91,8 +122,8 @@ public sealed class AccessCredentialsEmailSender(
 <strong>Usuario:</strong> {loginEmail}<br />
 <strong>Contraseña temporal:</strong> {temporaryPassword}
 </p>
-<p><a href="{accessUrl}" style="display:inline-block;background:#e53520;color:#ffffff;border-radius:8px;padding:12px 18px;font-weight:bold;text-decoration:none;">Ingresar al sistema</a></p>
-<p>Acceso directo: <a href="{accessUrl}">{accessUrl}</a></p>
+<p><strong>Sistemas autorizados</strong></p>
+{systemLinks}
 <p><strong>Primer ingreso</strong></p>
 <ol><li>Ingrese con su correo y contraseña temporal.</li><li>Establezca y confirme su contraseña personal.</li><li>Guarde los cambios e ingrese nuevamente con su nueva contraseña.</li></ol>
 

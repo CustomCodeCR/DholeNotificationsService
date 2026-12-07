@@ -10,6 +10,26 @@ namespace Dhole.Notifications.IntegrationTests;
 public sealed class AccessCredentialsCorporateEmailTests
 {
     [TestMethod]
+    public void OnlyGrantedSystemsAreIncluded()
+    {
+        var sender = new AccessCredentialsEmailSender(Options.Create(new EmailOptions()),
+            Options.Create(new AccessCredentialsEmailOptions
+            {
+                AccessUrl = "https://erp.example.com/login",
+                CourierAccessUrl = "https://courier.example.com/login",
+                CloudAccessUrl = "https://cloud.example.com/login",
+                X4AccessUrl = "https://x4.example.com/login"
+            }));
+        var body = sender.BuildBody(new SendAccessCredentialsEmailRequest(Guid.NewGuid(), "demo",
+            "demo@example.com", "Demo", "temporary", ["courier"]));
+        StringAssert.Contains(body, "https://courier.example.com/login");
+        StringAssert.Contains(body, "Dhole Courier");
+        Assert.IsFalse(body.Contains("erp.example.com", StringComparison.Ordinal));
+        Assert.IsFalse(body.Contains("cloud.example.com", StringComparison.Ordinal));
+        Assert.IsFalse(body.Contains("x4.example.com", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     public void CredentialsUseSharedCorporateLayoutAndEncodePassword()
     {
         var sender = new AccessCredentialsEmailSender(Options.Create(new EmailOptions()),
