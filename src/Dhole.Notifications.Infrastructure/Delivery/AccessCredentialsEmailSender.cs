@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Mail;
 using Dhole.Notifications.Application.Abstractions;
+using Dhole.Notifications.Application.Services;
 using Dhole.Notifications.Contracts.Notifications;
 using Microsoft.Extensions.Options;
 
@@ -57,6 +58,7 @@ public sealed class AccessCredentialsEmailSender(
             IsBodyHtml = true,
         };
         mail.To.Add(recipient);
+        EmailNotificationDeliveryChannel.AttachInlineCorporateLogo(mail);
 
         using var smtp = new SmtpClient(_emailOptions.Host, _emailOptions.Port)
         {
@@ -73,29 +75,33 @@ public sealed class AccessCredentialsEmailSender(
         cancellationToken.ThrowIfCancellationRequested();
     }
 
-    private string BuildBody(SendAccessCredentialsEmailRequest request)
+    public string BuildBody(SendAccessCredentialsEmailRequest request)
     {
         var loginEmail = WebUtility.HtmlEncode(request.Email.Trim());
         var temporaryPassword = WebUtility.HtmlEncode(request.TemporaryPassword);
         var accessUrl = WebUtility.HtmlEncode(_credentialsOptions.AccessUrl.Trim());
         var supportEmail = WebUtility.HtmlEncode(_credentialsOptions.SupportEmail.Trim());
 
-        return $"""
-<p>Buenos días, espero que se encuentre muy bien.</p>
+        var content = $"""
+<p>Buenos días,</p>
 
 <p>Le comparto sus credenciales de acceso y el enlace para ingresar al sistema:</p>
 
 <p>
 <strong>Usuario:</strong> {loginEmail}<br />
-<strong>Contraseña:</strong> {temporaryPassword}<br />
-<strong>Link de acceso:</strong> <a href="{accessUrl}">{accessUrl}</a>
+<strong>Contraseña temporal:</strong> {temporaryPassword}
 </p>
+<p><a href="{accessUrl}" style="display:inline-block;background:#e53520;color:#ffffff;border-radius:8px;padding:12px 18px;font-weight:bold;text-decoration:none;">Ingresar al sistema</a></p>
+<p>Acceso directo: <a href="{accessUrl}">{accessUrl}</a></p>
+<p><strong>Primer ingreso</strong></p>
+<ol><li>Ingrese con su correo y contraseña temporal.</li><li>Establezca y confirme su contraseña personal.</li><li>Guarde los cambios e ingrese nuevamente con su nueva contraseña.</li></ol>
 
 <p>Por motivos de seguridad, estas credenciales son <strong>personales e intransferibles</strong>. Le solicitamos no compartir su usuario, contraseña ni acceso al sistema con ninguna otra persona.</p>
 
 <p>En caso de presentar algún inconveniente para ingresar, por favor <strong>comuníquese conmigo para brindarle asistencia</strong> al correo <a href="mailto:{supportEmail}">{supportEmail}</a>.</p>
 
-<p>Saludos cordiales.</p>
+<p>Saludos cordiales,<br />Departamento de Tecnología · Grupo Castro Fallas</p>
 """;
+        return CorporateEmailLayout.Apply(new RenderedNotification(_credentialsOptions.Subject, content), "auth.user.access-credentials").Body;
     }
 }
