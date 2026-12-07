@@ -44,4 +44,5 @@ public sealed record SendAccessCredentialsEmailRequest(
     string UserName,
     string Email,
     string DisplayName,
-    string TemporaryPassword);
+    string TemporaryPassword,
+    IReadOnlyCollection<string>? Systems = null);

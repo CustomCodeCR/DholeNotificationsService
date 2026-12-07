@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Mail;
 using Dhole.Notifications.Application.Abstractions;
+using Dhole.Notifications.Application.Services;
 using Dhole.Notifications.Contracts.Notifications;
 using Microsoft.Extensions.Options;
 
@@ -33,9 +34,6 @@ public sealed class AccessCredentialsEmailSender(
         if (string.IsNullOrWhiteSpace(request.TemporaryPassword))
             throw new ArgumentException("TemporaryPassword is required.", nameof(request));
 
-        if (string.IsNullOrWhiteSpace(_credentialsOptions.AccessUrl))
-            throw new InvalidOperationException("Access credentials URL is not configured.");
-
         if (string.IsNullOrWhiteSpace(_credentialsOptions.SupportEmail))
             throw new InvalidOperationException("Access credentials support email is not configured.");
 
@@ -57,6 +55,7 @@ public sealed class AccessCredentialsEmailSender(
             IsBodyHtml = true,
         };
         mail.To.Add(recipient);
+        EmailNotificationDeliveryChannel.AttachInlineCorporateLogo(mail);
 
         using var smtp = new SmtpClient(_emailOptions.Host, _emailOptions.Port)
         {
@@ -73,29 +72,67 @@ public sealed class AccessCredentialsEmailSender(
         cancellationToken.ThrowIfCancellationRequested();
     }
 
-    private string BuildBody(SendAccessCredentialsEmailRequest request)
+    private string BuildSystemLinks(IReadOnlyCollection<string>? systems)
+    {
+        // Old callers retain the pre-existing ERP URL. New Auth responses always send the explicit grants.
+        var grants = systems ?? new[] { "erp" };
+        if (grants.Count == 0 || grants.Distinct(StringComparer.Ordinal).Count() != grants.Count)
+            throw new ArgumentException("At least one valid system grant is required.");
+        var links = new List<string>();
+        foreach (var system in grants)
+        {
+            var (label, url) = system switch
+            {
+                "erp" => ("Dhole ERP", _credentialsOptions.AccessUrl),
+                "courier" => ("Dhole Courier", _credentialsOptions.CourierAccessUrl),
+                "cloud" => ("Dhole Cloud", _credentialsOptions.CloudAccessUrl),
+                "x4" => ("Dhole X4", _credentialsOptions.X4AccessUrl),
+                _ => throw new ArgumentException("Unknown system grant.")
+            };
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                links.Add($"<p><strong>{label}:</strong> Acceso pendiente de configuración. Comuníquese con Tecnología.</p>");
+                continue;
+            }
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo))
+                throw new InvalidOperationException("The configured system access URL must be HTTPS.");
+            var safeUrl = WebUtility.HtmlEncode(uri.AbsoluteUri);
+            links.Add($"""
+                <p><a href="{safeUrl}" style="display:inline-block;background:#e53520;color:#ffffff;border-radius:8px;padding:12px 18px;font-weight:bold;text-decoration:none;">Ingresar a {label}</a></p>
+                <p>Acceso directo: <a href="{safeUrl}">{safeUrl}</a></p>
+                """);
+        }
+        return string.Join("\n", links);
+    }
+
+    public string BuildBody(SendAccessCredentialsEmailRequest request)
     {
         var loginEmail = WebUtility.HtmlEncode(request.Email.Trim());
         var temporaryPassword = WebUtility.HtmlEncode(request.TemporaryPassword);
-        var accessUrl = WebUtility.HtmlEncode(_credentialsOptions.AccessUrl.Trim());
+        var systemLinks = BuildSystemLinks(request.Systems);
         var supportEmail = WebUtility.HtmlEncode(_credentialsOptions.SupportEmail.Trim());
 
-        return $"""
-<p>Buenos días, espero que se encuentre muy bien.</p>
+        var content = $"""
+<p>Buenos días,</p>
 
 <p>Le comparto sus credenciales de acceso y el enlace para ingresar al sistema:</p>
 
 <p>
 <strong>Usuario:</strong> {loginEmail}<br />
-<strong>Contraseña:</strong> {temporaryPassword}<br />
-<strong>Link de acceso:</strong> <a href="{accessUrl}">{accessUrl}</a>
+<strong>Contraseña temporal:</strong> {temporaryPassword}
 </p>
+<p><strong>Sistemas autorizados</strong></p>
+{systemLinks}
+<p><strong>Primer ingreso</strong></p>
+<ol><li>Ingrese con su correo y contraseña temporal.</li><li>Establezca y confirme su contraseña personal.</li><li>Guarde los cambios e ingrese nuevamente con su nueva contraseña.</li></ol>
 
 <p>Por motivos de seguridad, estas credenciales son <strong>personales e intransferibles</strong>. Le solicitamos no compartir su usuario, contraseña ni acceso al sistema con ninguna otra persona.</p>
 
 <p>En caso de presentar algún inconveniente para ingresar, por favor <strong>comuníquese conmigo para brindarle asistencia</strong> al correo <a href="mailto:{supportEmail}">{supportEmail}</a>.</p>
 
-<p>Saludos cordiales.</p>
+<p>Saludos cordiales,<br />Departamento de Tecnología · Grupo Castro Fallas</p>
 """;
+        return CorporateEmailLayout.Apply(new RenderedNotification(_credentialsOptions.Subject, content), "auth.user.access-credentials").Body;
     }
 }
