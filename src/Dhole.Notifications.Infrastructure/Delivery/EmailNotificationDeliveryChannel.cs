@@ -79,7 +79,7 @@ public sealed class EmailNotificationDeliveryChannel(IOptions<EmailOptions> opti
     private const string CorporateLogoCid = "dhole-castro-fallas-logo";
     private const string CorporateLogoResource = "Dhole.Notifications.Infrastructure.Delivery.Assets.CastroFallasLogoWhite.png";
 
-    private static void AttachInlineCorporateLogo(MailMessage mail)
+    internal static void AttachInlineCorporateLogo(MailMessage mail)
     {
         if (mail.Body?.Contains("cid:" + CorporateLogoCid, StringComparison.OrdinalIgnoreCase) != true)
             return;
