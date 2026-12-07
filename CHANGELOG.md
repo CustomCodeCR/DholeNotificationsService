@@ -1,3 +1,11 @@
+## [1.12.0] - 2026-12-07 (candidate)
+
+- Render access buttons from explicit system grants, using a closed system-code mapping and configured HTTPS URLs. No untrusted caller URLs. Legacy callers retain ERP links; Cloud/X4 require configuration.
+
+## [1.11.2] - 2026-12-07 (candidate)
+
+- Reuse the shared CorporateEmailLayout and inline white Castro Fallas logo for direct access-credentials emails; preserve the configured access URL and SMTP delivery without persisting temporary passwords. Add first-login steps and an encoded access button. System-specific routing remains pending authoritative Auth grants.
+
 ## [1.11.1] - 2026-12-05
 
 - Require a single valid PDF for Courier assignment emails, including test assignments; reject missing or invalid attachments before SMTP and set explicit non-inline base64 MIME attachment encoding. Other notification types retain existing behavior.
