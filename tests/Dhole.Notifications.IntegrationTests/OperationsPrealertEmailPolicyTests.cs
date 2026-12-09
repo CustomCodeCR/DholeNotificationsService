@@ -1,7 +1,7 @@
 using Dhole.Notifications.Infrastructure.Delivery;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Dhole.Notifications.UnitTests;
+namespace Dhole.Notifications.IntegrationTests;
 
 [TestClass]
 public sealed class OperationsPrealertEmailPolicyTests
