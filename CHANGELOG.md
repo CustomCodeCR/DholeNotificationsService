@@ -1,3 +1,7 @@
+## [1.12.1] - 2026-12-09
+
+- PATCH: permitir habilitación específica de correo para prealertas operativas sin habilitar correos comerciales en staging; mantiene validación SMTP, idempotencia y protección contra reenvíos ambiguos. CI y staging pendientes.
+
 ## [1.12.0] - 2026-12-07 (candidate)
 
 - Render access buttons from explicit system grants, using a closed system-code mapping and configured HTTPS URLs. No untrusted caller URLs. Legacy callers retain ERP links; Cloud/X4 require configuration.
