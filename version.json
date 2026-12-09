@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeNotificationsService",
-  "version": "1.12.0",
-  "ecosystemVersion": "3.5.0",
-  "releaseId": "DH-20261207-USER-SYSTEM-ACCESS-350",
+  "version": "1.12.1",
+  "ecosystemVersion": "3.28.3",
+  "releaseId": "DH-20261209-PREALERT-DUAL-3283",
   "releaseStatus": "candidate-ci-staging-pending",
-  "businessReleaseId": "DH-20261207-USER-SYSTEM-ACCESS-350"
+  "businessReleaseId": "DH-20261209-PREALERT-DUAL-3283"
 }
