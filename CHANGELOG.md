@@ -1,3 +1,7 @@
+## [1.12.2] - 2026-12-09
+
+- PATCH: El interruptor general de SMTP prevalece sobre la excepción histórica de prealertas; verificación de configuración staging antes de recrear los servicios. CI y staging pendientes.
+
 ## [1.12.1] - 2026-12-09
 
 - PATCH: permitir habilitación específica de correo para prealertas operativas sin habilitar correos comerciales en staging; mantiene validación SMTP, idempotencia y protección contra reenvíos ambiguos. CI y staging pendientes.

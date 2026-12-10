@@ -154,7 +154,14 @@ jobs:
         run: |
           [[ -n "${DHOLE_DEPLOY_LEASE_PID:-}" && -f "${DHOLE_DEPLOY_LEASE_READY:-/nonexistent}" ]] && kill -0 "$DHOLE_DEPLOY_LEASE_PID" 2>/dev/null && [[ "$(awk '{print $22}' "/proc/$DHOLE_DEPLOY_LEASE_PID/stat" 2>/dev/null)" == "$DHOLE_DEPLOY_LEASE_START" ]] || { echo "::error::Deployment lease lost; refusing host changes"; exit 1; }
           set -euo pipefail
+          # Fail closed before any SMTP-capable staging service is started.
+          docker compose --env-file "$DHOLE_ENV_FILE" -f "$COMPOSE_FILE" -f "$COMPOSE_OVERRIDE" -p "$COMPOSE_PROJECT" config --format json | python3 -c 'import json,sys; services=json.load(sys.stdin)["services"]; keys=("Notifications__Email__Enabled","Notifications__Email__OperationsPrealertEnabled"); assert all(str(services[s]["environment"].get(k,"")).lower()=="false" for s in ("notifications-api","notifications-workers") for k in keys), "Staging SMTP must be disabled for API and workers"'
           docker compose --env-file "$DHOLE_ENV_FILE" -f "$COMPOSE_FILE" -f "$COMPOSE_OVERRIDE" -p "$COMPOSE_PROJECT" up -d --no-deps --force-recreate --pull never notifications-api notifications-workers
+          for service in notifications-api notifications-workers; do
+            cid=$(docker compose --env-file "$DHOLE_ENV_FILE" -f "$COMPOSE_FILE" -f "$COMPOSE_OVERRIDE" -p "$COMPOSE_PROJECT" ps -q "$service")
+            test -n "$cid"
+            docker inspect --format '{{json .Config.Env}}' "$cid" | python3 -c 'import json,sys; env=dict(v.split("=",1) for v in json.load(sys.stdin) if "=" in v); assert all(env.get(k,"").lower()=="false" for k in ("Notifications__Email__Enabled","Notifications__Email__OperationsPrealertEnabled")), "Live staging SMTP must be disabled"'
+          done
           docker compose --env-file "$DHOLE_ENV_FILE" -f "$COMPOSE_FILE" -f "$COMPOSE_OVERRIDE" -p "$COMPOSE_PROJECT" ps notifications-api notifications-workers
       - name: Record 300 second deployment SLO
         if: always()

@@ -4,14 +4,11 @@ public sealed class EmailOptions
 {
     public const string SectionName = "Notifications:Email";
     public bool Enabled { get; set; }
-    // Staging may authorize only operational prealerts without enabling the
-    // unrelated commercial email backlog.
+    // Retained for configuration compatibility; never bypass the global SMTP switch.
     public bool OperationsPrealertEnabled { get; set; }
 
     public bool IsEnabledFor(string notificationType, string? entityType)
-        => Enabled || (OperationsPrealertEnabled &&
-            notificationType == "operations.origin.prealert" &&
-            entityType == "OperationsCase");
+        => Enabled;
     public string Host { get; set; } = string.Empty;
     public int Port { get; set; } = 587;
     public bool EnableSsl { get; set; } = true;
