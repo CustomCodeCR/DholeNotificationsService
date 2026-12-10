@@ -7,16 +7,17 @@ namespace Dhole.Notifications.IntegrationTests;
 public sealed class OperationsPrealertEmailPolicyTests
 {
     [TestMethod]
-    public void DisabledEmailCanEnableOnlyOperationsPrealerts()
+    public void DisabledEmailCannotBeBypassedByLegacyOperationsPrealertFlag()
     {
         var options = new EmailOptions();
         Assert.IsFalse(options.IsEnabledFor("operations.origin.prealert", "OperationsCase"));
         options.OperationsPrealertEnabled = true;
-        Assert.IsTrue(options.IsEnabledFor("operations.origin.prealert", "OperationsCase"));
+        Assert.IsFalse(options.IsEnabledFor("operations.origin.prealert", "OperationsCase"));
         Assert.IsFalse(options.IsEnabledFor("operations.origin.prealert", "RateHeader"));
         Assert.IsFalse(options.IsEnabledFor("crm.commitment.escalated.v1", "Followup"));
         Assert.IsFalse(options.IsEnabledFor("operations.transit.assigned", "OperationsCase"));
         options.Enabled = true;
+        Assert.IsTrue(options.IsEnabledFor("operations.origin.prealert", "OperationsCase"));
         Assert.IsTrue(options.IsEnabledFor("crm.commitment.escalated.v1", "Followup"));
     }
 }

@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeNotificationsService",
-  "version": "1.12.1",
-  "ecosystemVersion": "3.28.3",
-  "releaseId": "DH-20261209-PREALERT-DUAL-3283",
+  "version": "1.12.2",
+  "ecosystemVersion": "3.29.7",
+  "releaseId": "DH-20261209-LTL-HANDOFF-STAGING-EMAIL-3297",
   "releaseStatus": "candidate-ci-staging-pending",
-  "businessReleaseId": "DH-20261209-PREALERT-DUAL-3283"
+  "businessReleaseId": "DH-20261209-LTL-HANDOFF-STAGING-EMAIL-3297"
 }
