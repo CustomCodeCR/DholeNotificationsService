@@ -4,6 +4,12 @@ internal static class NotificationsScopeNames
 {
     public const string MessagesCreate = "notifications.messages.create";
     public const string MessagesView = "notifications.messages.view";
+    public const string TemplatesView = "dhole.notifications.templates.view";
+    public const string TemplatesViewDetail = "dhole.notifications.templates.view-detail";
+    public const string TemplatesCreate = "dhole.notifications.templates.create";
+    public const string TemplatesEdit = "dhole.notifications.templates.edit";
+    public const string TemplatesSetActive = "dhole.notifications.templates.set-active";
+    public const string TemplatesDelete = "dhole.notifications.templates.delete";
     public const string TemplatesManage = "notifications.templates.manage";
     public const string HistoryView = "notifications.history.view";
     public const string UsersSendCredentials = "auth.users.send-credentials";

@@ -1,5 +1,6 @@
 ## [2.0.0] - 2026-12-12 (partial candidate; not deployable)
 
+- Add independent list/detail/create/edit/activation/delete permissions for notification templates; existing REST contracts unchanged; Auth and Web migration required.
 - Breaking Courier realtime authorization candidate: require explicit list and subscription scopes on module join and delivery while preserving per-resource REST ACL, invalidation and existing other module behavior. Coordinated Auth/Courier/Web release and staging pending.
 
 ## [1.12.2] - 2026-12-09
