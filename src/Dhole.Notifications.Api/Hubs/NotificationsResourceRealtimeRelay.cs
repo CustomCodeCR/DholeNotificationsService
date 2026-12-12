@@ -79,6 +79,14 @@ public sealed class NotificationsResourceRealtimeRelay(
             item.Invalidation.AggregateVersion, item.Invalidation.OccurredAtUtc);
         foreach (var (connectionId, user, bearer) in connections.Subscribers(module))
         {
+            if (!ResourceRealtimePolicy.CanJoinModule(module, user))
+            {
+                connections.Unsubscribe(connectionId, module);
+                await hub.Groups.RemoveFromGroupAsync(connectionId, module.Group, ct);
+                await hub.Clients.Client(connectionId).SendCoreAsync("resourceRevoked",
+                    new object?[] { module.Kind, module.Id.ToString("D") }, ct);
+                continue;
+            }
             if (!await authorizer.CanReadAsync(resource, user, bearer, ct))
                 continue; // No event, original ID or existence disclosure.
             await hub.Clients.Client(connectionId).SendCoreAsync("resourceChanged",

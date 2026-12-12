@@ -47,6 +47,22 @@ public static class ResourceRealtimePolicy
         ModuleIds.TryGetValue(resource.Kind["module.".Length..], out var expected) &&
         resource.Id == expected;
 
+    // Other existing module contracts are unchanged in this candidate. Courier now
+    // requires its independent subscription grant as well as permission to read its list.
+    // Per-record owner REST authorization is still required before event delivery.
+    public static bool CanJoinModule(RealtimeResource resource, ClaimsPrincipal? user)
+    {
+        if (!IsModuleResource(resource) || user?.Identity?.IsAuthenticated != true)
+            return false;
+        if (resource.Kind != "module.courier")
+            return true;
+        var scopes = user.Claims.Where(c => c.Type is "scope" or "scp" or "scopes")
+            .SelectMany(c => c.Value.Split(new[] { ' ', ',', ';' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .ToHashSet(StringComparer.Ordinal);
+        return scopes.Contains("galago.courier.lockers.view") &&
+            scopes.Contains("galago.courier.lockers.subscribe");
+    }
+
     public static bool TryModuleFor(RealtimeResource original, out RealtimeResource module)
     {
         module = default;

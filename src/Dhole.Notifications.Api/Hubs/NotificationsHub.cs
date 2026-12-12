@@ -49,7 +49,7 @@ public sealed class NotificationsHub(
             !ResourceRealtimePolicy.TryCreate(resourceKind, resourceId, out var resource) ||
             !registry.TryGet(Context.ConnectionId, out var user, out var bearer) ||
             (ResourceRealtimePolicy.IsModuleResource(resource)
-                ? user?.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(bearer)
+                ? !ResourceRealtimePolicy.CanJoinModule(resource, user) || string.IsNullOrWhiteSpace(bearer)
                 : !await authorizer.CanReadAsync(resource, user, bearer, Context.ConnectionAborted)))
             throw new HubException("Realtime subscription denied.");
 
