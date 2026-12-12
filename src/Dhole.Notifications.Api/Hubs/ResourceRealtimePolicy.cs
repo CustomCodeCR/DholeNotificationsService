@@ -54,13 +54,14 @@ public static class ResourceRealtimePolicy
     {
         if (!IsModuleResource(resource) || user?.Identity?.IsAuthenticated != true)
             return false;
-        if (resource.Kind != "module.courier")
+        if (resource.Kind is not ("module.courier" or "module.content"))
             return true;
         var scopes = user.Claims.Where(c => c.Type is "scope" or "scp" or "scopes")
             .SelectMany(c => c.Value.Split(new[] { ' ', ',', ';' }, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
             .ToHashSet(StringComparer.Ordinal);
-        return scopes.Contains("galago.courier.lockers.view") &&
-            scopes.Contains("galago.courier.lockers.subscribe");
+        return resource.Kind == "module.content"
+            ? scopes.Contains("dhole.content.signatures.view") && scopes.Contains("dhole.content.signatures.subscribe")
+            : scopes.Contains("galago.courier.lockers.view") && scopes.Contains("galago.courier.lockers.subscribe");
     }
 
     public static bool TryModuleFor(RealtimeResource original, out RealtimeResource module)
