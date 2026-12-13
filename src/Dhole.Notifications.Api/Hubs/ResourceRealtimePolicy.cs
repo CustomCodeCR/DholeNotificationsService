@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
@@ -14,6 +15,7 @@ public readonly record struct RealtimeResource(string Kind, Guid Id)
 public static class ResourceRealtimePolicy
 {
     // A catalog-list signal is a fixed metadata-free resource, never a caller-picked group.
+    public static readonly Guid MonitoringStatusId = Guid.Parse("00000000-0000-4000-8000-000000000067");
     public static readonly Guid CatalogListId = Guid.Parse("00000000-0000-4000-8000-000000000042");
     public static readonly Guid PricingCostListId = Guid.Parse("00000000-0000-4000-8000-000000000043");
     public static readonly Guid PricingRateListId = Guid.Parse("00000000-0000-4000-8000-000000000044");
@@ -79,6 +81,7 @@ public static class ResourceRealtimePolicy
     private static readonly IReadOnlyDictionary<string, string> Paths =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["monitoring.status"] = "/api/monitoring/realtime-access",
             ["crm.account"] = "/api/crm/accounts/{id}",
             ["pricing.rate"] = "/api/pricing/rates/{id}",
             ["pricing.cost-list"] = "/api/pricing/costs/realtime-access",
@@ -122,6 +125,7 @@ public static class ResourceRealtimePolicy
             return IsModuleResource(resource);
         }
         if (!Paths.ContainsKey(kind) ||
+            (kind == "monitoring.status" && guid != MonitoringStatusId) ||
             (kind == "config.catalog-list" && guid != CatalogListId) ||
             (kind == "pricing.cost-list" && guid != PricingCostListId) ||
             (kind == "pricing.rate-list" && guid != PricingRateListId) ||
@@ -221,20 +225,70 @@ public sealed class RealtimeConnectionRegistry
 public sealed class OwnerRestRealtimeAuthorizer(
     IHttpClientFactory clients, IConfiguration configuration)
 {
+    // A monitor event carries only an invalidation. Fetch the sanitized, bounded
+    // snapshot from its owner using this connection's bearer and send it via WSS.
+    // An unavailable observer is different from a revoked permission.
+    public async Task<(bool Authorized, JsonElement? Snapshot)> ReadMonitoringSnapshotAsync(
+        RealtimeResource resource, ClaimsPrincipal? user, string? bearer, CancellationToken ct)
+    {
+        if (resource.Kind != "monitoring.status" || resource.Id != ResourceRealtimePolicy.MonitoringStatusId ||
+            user?.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(bearer) ||
+            Target("/api/monitoring/status") is not { } target)
+            return (false, null);
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(5));
+            using var request = new HttpRequestMessage(HttpMethod.Get, target);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+            request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
+            using var response = await clients.CreateClient("resource-realtime-acl")
+                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
+                return (await CanReadAsync(resource, user, bearer, ct), null);
+            if (response.StatusCode != HttpStatusCode.OK) return (false, null);
+            const int maxBytes = 256 * 1024;
+            if (response.Content.Headers.ContentLength > maxBytes) return (true, null);
+            await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+            using var buffer = new MemoryStream();
+            var bytes = new byte[8192];
+            int count;
+            while ((count = await stream.ReadAsync(bytes.AsMemory(), timeout.Token)) != 0)
+            {
+                if (buffer.Length + count > maxBytes) return (true, null);
+                buffer.Write(bytes, 0, count);
+            }
+            using var document = JsonDocument.Parse(buffer.ToArray());
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object ||
+                !root.TryGetProperty("schemaVersion", out var schema) || !schema.TryGetInt32(out var version) || version != 1 ||
+                !root.TryGetProperty("checks", out var checks) || checks.ValueKind != JsonValueKind.Object)
+                return (true, null);
+            return (true, root.Clone());
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException or JsonException or InvalidOperationException)
+        {
+            return (false, null);
+        }
+    }
+
+    private Uri? Target(string? path)
+    {
+        var host = configuration["Realtime:GatewayBaseUrl"];
+        if (path is null || !Uri.TryCreate(host, UriKind.Absolute, out var baseUri) ||
+            baseUri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(baseUri.UserInfo) ||
+            !string.IsNullOrEmpty(baseUri.Query) || !string.IsNullOrEmpty(baseUri.Fragment))
+            return null;
+        return new Uri(baseUri.GetLeftPart(UriPartial.Authority) + path);
+    }
+
     public async Task<bool> CanReadAsync(RealtimeResource resource,
         ClaimsPrincipal? user, string? bearer, CancellationToken cancellationToken)
     {
         if (user?.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(bearer))
             return false;
-        var path = ResourceRealtimePolicy.PathFor(resource);
-        var host = configuration["Realtime:GatewayBaseUrl"];
-        if (path is null || !Uri.TryCreate(host, UriKind.Absolute, out var baseUri) ||
-            baseUri.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(baseUri.UserInfo) ||
-            !string.IsNullOrEmpty(baseUri.Query) || !string.IsNullOrEmpty(baseUri.Fragment))
-            return false;
-
         // Base URL is operator configuration; the only interpolated value is a GUID.
-        var target = new Uri(baseUri.GetLeftPart(UriPartial.Authority) + path);
+        if (Target(ResourceRealtimePolicy.PathFor(resource)) is not { } target) return false;
         using var request = new HttpRequestMessage(HttpMethod.Get, target);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
