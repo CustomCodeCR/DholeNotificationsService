@@ -1,3 +1,4 @@
+using Dhole.Notifications.Api.Authorization;
 using Dhole.Notifications.Api.Extensions;
 using Dhole.Notifications.Contracts.Notifications;
 using Dhole.Notifications.Domain.Notifications.Enums;
@@ -59,7 +60,7 @@ internal static class NotificationInboxEndpoints
                 .ToListAsync(ct);
 
             return Results.Ok(new PagedNotificationResult<NotificationInboxItemDto>(items, page, size, total));
-        });
+        }).RequireScope(NotificationsScopeNames.InboxView);
 
         group.MapGet("/unread-count", async (
             ServiceDbContext dbContext,
@@ -80,7 +81,7 @@ internal static class NotificationInboxEndpoints
                     && (!x.NotificationMessage.ScheduledForUtc.HasValue || x.NotificationMessage.ScheduledForUtc <= now), ct);
 
             return Results.Ok(new NotificationUnreadCountDto(count));
-        });
+        }).RequireScope(NotificationsScopeNames.InboxUnreadCountView);
 
         group.MapPost("/{recipientId:guid}/read", async (
             Guid recipientId,
@@ -101,7 +102,7 @@ internal static class NotificationInboxEndpoints
             if (recipient is null) return Results.NotFound();
             if (recipient.MarkRead()) await dbContext.SaveChangesAsync(ct);
             return Results.NoContent();
-        });
+        }).RequireScope(NotificationsScopeNames.InboxMarkRead);
 
         group.MapPost("/read-all", async (
             ServiceDbContext dbContext,
@@ -126,7 +127,7 @@ internal static class NotificationInboxEndpoints
 
             if (recipients.Count > 0) await dbContext.SaveChangesAsync(ct);
             return Results.Ok(new { markedRead = recipients.Count });
-        });
+        }).RequireScope(NotificationsScopeNames.InboxMarkAllRead);
 
         return app;
     }

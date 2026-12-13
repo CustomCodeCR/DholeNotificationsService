@@ -2,6 +2,10 @@ namespace Dhole.Notifications.Api.Authorization;
 
 internal static class NotificationsScopeNames
 {
+    public const string InboxView = "dhole.notifications.inbox.view";
+    public const string InboxUnreadCountView = "dhole.notifications.inbox.unread-count.view";
+    public const string InboxMarkRead = "dhole.notifications.inbox.mark-read";
+    public const string InboxMarkAllRead = "dhole.notifications.inbox.mark-all-read";
     public const string MessagesCreate = "dhole.notifications.messages.create";
     public const string MessagesView = "dhole.notifications.messages.view";
     public const string MessagesViewDetail = "dhole.notifications.messages.view-detail";
