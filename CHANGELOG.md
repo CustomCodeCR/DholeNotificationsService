@@ -1,3 +1,7 @@
+## [2.1.1] - 2026-12-13 (reconciliation candidate)
+
+- Preserve master verified build, artifact, lease, production branch and SLO safeguards; restore dedicated production PR build/test workflow. Retain granular NotificationsHub and owner ACL, SMTP safeguards, and release provenance. CI and coordinated staging pending.
+
 ## [2.1.0] - 2026-12-12 (partial candidate; not deployable)
 
 - Batch 40: require the Notifications-specific machine route inventory capability and explicit authentication; deny human, legacy, wildcard and conflicting subject claims. Preserve inbox, message, template and SignalR contracts. Coordinated Gateway CI and authenticated staging pending.
@@ -37,6 +41,7 @@
 ## [1.11.0] - 2026-12-04 · DH-20261204-SIGNATURES-ONLY-2000
 
 - Support fixed, owner-authorized corporate signature list invalidations through the existing NotificationsHub and Redis streams.
+- Master 1.11.0 promoted the authenticated relay and fixed subscription with production approval interlocks and existing notification APIs.
 
 ## [1.10.0] - 2026-12-04
 
@@ -45,6 +50,10 @@
 ## [1.9.6] - 2026-12-03
 
 - Relay owner-targeted profile invalidations via the existing private SignalR notification channel without creating inbox entries. No preference or image payload.
+
+## [1.9.5] - 2026-12-01
+
+- Selectively backport hosted exact-image builds, verified artifact download with retry, host lease, dedicated runner and SLO telemetry. Preserve master business baseline and runtime gates.
 
 ## [1.9.4] - 2026-12-01
 
