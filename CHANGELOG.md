@@ -1,5 +1,7 @@
 ## [2.0.0] - 2026-12-12 (partial candidate; not deployable)
 
+- Require independent SignalR ticket, negotiate, transport, subscribe and unsubscribe scopes; retain resource-owner checks and close connections on authentication expiration.
+
 - Require separate personal inbox list, unread-count, read and read-all scopes while retaining recipient identity constraints; no change to SignalR transport or delivery.
 
 - Require six independent administrative message and history endpoint scopes; preserve credential delivery and recipient-owned inbox until separately migrated. Retain existing REST and realtime contracts.

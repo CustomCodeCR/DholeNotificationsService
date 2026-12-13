@@ -1,3 +1,4 @@
+using Dhole.Notifications.Api.Authorization;
 using Dhole.Notifications.Api.Hubs;
 using CustomCodeFramework.Redis.Abstractions;
 using Dhole.Notifications.Api.Middleware;
@@ -90,7 +91,7 @@ app.MapGrpcService<NotificationsGrpcService>();
 app.MapNotificationTemplateEndpoints();
 app.MapNotificationMessageEndpoints();
 app.MapNotificationInboxEndpoints();
-app.MapHub<NotificationsHub>("/api/notifications/hub");
+app.MapScopedNotificationsHub();
 
 // The long Auth JWT is sent only in an Authorization header. The browser uses
 // the returned opaque ticket for the WebSocket upgrade; it expires after 60s.
@@ -108,7 +109,7 @@ app.MapPost("/api/notifications/hub/ticket", async (HttpContext context, ICacheS
         cache, accessToken, context.RequestAborted);
     context.Response.Headers.CacheControl = "no-store";
     return Results.Ok(new { ticket, expiresInSeconds = HubAccessTicketStore.LifetimeSeconds });
-}).RequireAuthorization();
+}).RequireScope(NotificationsScopeNames.HubTicketCreate);
 
 using (var scope = app.Services.CreateScope())
 {

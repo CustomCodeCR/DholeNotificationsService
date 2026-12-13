@@ -2,6 +2,11 @@ namespace Dhole.Notifications.Api.Authorization;
 
 internal static class NotificationsScopeNames
 {
+    public const string HubTicketCreate = "dhole.notifications.hub.ticket.create";
+    public const string HubNegotiate = "dhole.notifications.hub.negotiate";
+    public const string HubConnect = "dhole.notifications.hub.connect";
+    public const string HubSubscribe = "dhole.notifications.hub.subscribe-resource";
+    public const string HubUnsubscribe = "dhole.notifications.hub.unsubscribe-resource";
     public const string InboxView = "dhole.notifications.inbox.view";
     public const string InboxUnreadCountView = "dhole.notifications.inbox.unread-count.view";
     public const string InboxMarkRead = "dhole.notifications.inbox.mark-read";
