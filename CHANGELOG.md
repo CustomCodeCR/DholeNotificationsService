@@ -1,3 +1,7 @@
+## [2.1.2] - 2026-12-13
+
+- Align HTTP/1 and HTTP/2 request header limits with the bounded 128 KiB granular JWT budget used by Gateway and Auth. Retain all existing authorization, realtime and request body limits. CI/staging pending.
+
 ## [2.1.1] - 2026-12-13 (reconciliation candidate)
 
 - Preserve master verified build, artifact, lease, production branch and SLO safeguards; restore dedicated production PR build/test workflow. Retain granular NotificationsHub and owner ACL, SMTP safeguards, and release provenance. CI and coordinated staging pending.
