@@ -1,3 +1,4 @@
+using Dhole.Notifications.Api.Authorization;
 using Dhole.Notifications.Api.Hubs;
 using CustomCodeFramework.Redis.Abstractions;
 using Dhole.Notifications.Api.Middleware;
@@ -90,7 +91,7 @@ app.MapGrpcService<NotificationsGrpcService>();
 app.MapNotificationTemplateEndpoints();
 app.MapNotificationMessageEndpoints();
 app.MapNotificationInboxEndpoints();
-app.MapHub<NotificationsHub>("/api/notifications/hub");
+app.MapScopedNotificationsHub();
 
 // The long Auth JWT is sent only in an Authorization header. The browser uses
 // the returned opaque ticket for the WebSocket upgrade; it expires after 60s.
@@ -108,7 +109,7 @@ app.MapPost("/api/notifications/hub/ticket", async (HttpContext context, ICacheS
         cache, accessToken, context.RequestAborted);
     context.Response.Headers.CacheControl = "no-store";
     return Results.Ok(new { ticket, expiresInSeconds = HubAccessTicketStore.LifetimeSeconds });
-}).RequireAuthorization();
+}).RequireScope(NotificationsScopeNames.HubTicketCreate);
 
 using (var scope = app.Services.CreateScope())
 {
@@ -143,11 +144,7 @@ using (var scope = app.Services.CreateScope())
 // Dhole API Manager: authenticated runtime inventory, not a public proxy.
 app.MapGet("/api/internal/third-party-route-catalog", (HttpContext http) =>
 {
-    var allowed = http.User.Identity?.IsAuthenticated == true &&
-        http.User.Claims.Where(c => c.Type is "scope" or "scp" or "scopes")
-            .SelectMany(c => c.Value.Split([' ', ',', ';'], StringSplitOptions.RemoveEmptyEntries))
-            .Contains("integrations.thirdparty.manage", StringComparer.OrdinalIgnoreCase);
-    if (!allowed) return (IResult)Results.StatusCode(StatusCodes.Status403Forbidden);
+    if (!RouteCatalogAuthorization.Allows(http)) return (IResult)Results.StatusCode(StatusCodes.Status403Forbidden);
     var routes = new List<object>();
     foreach (var source in ((Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)app).DataSources)
         foreach (var endpoint in source.Endpoints.OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>())
@@ -159,6 +156,6 @@ app.MapGet("/api/internal/third-party-route-catalog", (HttpContext http) =>
                     routes.Add(new { method, path = "/" + path.TrimStart('/') });
         }
     return (IResult)Results.Ok(routes);
-}).ExcludeFromDescription();
+}).RequireAuthorization().ExcludeFromDescription();
 
 app.Run();

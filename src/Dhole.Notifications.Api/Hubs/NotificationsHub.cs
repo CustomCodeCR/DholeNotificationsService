@@ -1,3 +1,4 @@
+using Dhole.Notifications.Api.Authorization;
 using Dhole.Notifications.Infrastructure.Realtime;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
@@ -43,13 +44,14 @@ public sealed class NotificationsHub(
     }
 
     // Module topics are inert until each event passes its original resource-owner ACL.
+    [Authorize(Policy = "Scope:" + NotificationsScopeNames.HubSubscribe)]
     public async Task SubscribeResource(string resourceKind, string resourceId)
     {
         if (!runtime.Enabled ||
             !ResourceRealtimePolicy.TryCreate(resourceKind, resourceId, out var resource) ||
             !registry.TryGet(Context.ConnectionId, out var user, out var bearer) ||
             (ResourceRealtimePolicy.IsModuleResource(resource)
-                ? user?.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(bearer)
+                ? !ResourceRealtimePolicy.CanJoinModule(resource, user) || string.IsNullOrWhiteSpace(bearer)
                 : !await authorizer.CanReadAsync(resource, user, bearer, Context.ConnectionAborted)))
             throw new HubException("Realtime subscription denied.");
 
@@ -66,6 +68,7 @@ public sealed class NotificationsHub(
         }
     }
 
+    [Authorize(Policy = "Scope:" + NotificationsScopeNames.HubUnsubscribe)]
     public async Task UnsubscribeResource(string resourceKind, string resourceId)
     {
         if (!runtime.Enabled ||
