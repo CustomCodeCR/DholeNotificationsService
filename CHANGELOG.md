@@ -1,3 +1,7 @@
+## [2.1.0] - 2026-12-12 (partial candidate; not deployable)
+
+- Batch 40: require the Notifications-specific machine route inventory capability and explicit authentication; deny human, legacy, wildcard and conflicting subject claims. Preserve inbox, message, template and SignalR contracts. Coordinated Gateway CI and authenticated staging pending.
+
 ## [2.0.0] - 2026-12-12 (partial candidate; not deployable)
 
 - Require independent SignalR ticket, negotiate, transport, subscribe and unsubscribe scopes; retain resource-owner checks and close connections on authentication expiration.
