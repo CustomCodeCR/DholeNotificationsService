@@ -2,8 +2,12 @@ namespace Dhole.Notifications.Api.Authorization;
 
 internal static class NotificationsScopeNames
 {
-    public const string MessagesCreate = "notifications.messages.create";
-    public const string MessagesView = "notifications.messages.view";
+    public const string MessagesCreate = "dhole.notifications.messages.create";
+    public const string MessagesView = "dhole.notifications.messages.view";
+    public const string MessagesViewDetail = "dhole.notifications.messages.view-detail";
+    public const string MessagesCancel = "dhole.notifications.messages.cancel";
+    public const string HistoryEntityView = "dhole.notifications.history.entity.view";
+    public const string HistoryRecipientView = "dhole.notifications.history.recipient.view";
     public const string TemplatesView = "dhole.notifications.templates.view";
     public const string TemplatesViewDetail = "dhole.notifications.templates.view-detail";
     public const string TemplatesCreate = "dhole.notifications.templates.create";
