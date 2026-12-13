@@ -52,7 +52,22 @@ public sealed class NotificationsResourceRealtimeRelay(
 
         foreach (var (connectionId, user, bearer) in connections.Subscribers(resource))
         {
-            if (!await authorizer.CanReadAsync(resource, user, bearer, ct))
+            // The monitoring screen receives the actual snapshot, not a browser
+            // REST refresh instruction. Its owner reauthorizes every delivery.
+            bool allowed;
+            if (resource.Kind == "monitoring.status")
+            {
+                var current = await authorizer.ReadMonitoringSnapshotAsync(resource, user, bearer, ct);
+                allowed = current.Authorized;
+                if (allowed)
+                {
+                    await hub.Clients.Client(connectionId).SendCoreAsync("monitoringSnapshotChanged",
+                        new object?[] { current.Snapshot }, ct);
+                    continue;
+                }
+            }
+            else allowed = await authorizer.CanReadAsync(resource, user, bearer, ct);
+            if (!allowed)
             {
                 connections.Unsubscribe(connectionId, resource);
                 await hub.Groups.RemoveFromGroupAsync(connectionId, resource.Group, ct);

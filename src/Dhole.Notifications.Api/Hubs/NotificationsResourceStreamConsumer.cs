@@ -16,6 +16,7 @@ public sealed class NotificationsResourceStreamConsumer(
     private static readonly IReadOnlyDictionary<string, (string Prefix, string Producer)> Sources =
         new Dictionary<string, (string, string)>(StringComparer.Ordinal)
         {
+            ["dhole.monitoring.realtime.v1"] = ("monitoring", "DholeMonitoring"),
             ["dhole.crm.realtime.v1"] = ("crm", "DholeCRMService"),
             ["dhole.pricing.realtime.v1"] = ("pricing", "DholePricingService"),
             ["dhole.auth.realtime.v1"] = ("auth", "DholeAuthService"),
