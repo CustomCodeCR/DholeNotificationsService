@@ -18,11 +18,13 @@ internal sealed class NotificationProcessingWorker(
                 using var scope = scopeFactory.CreateScope();
                 var service = scope.ServiceProvider.GetRequiredService<INotificationApplicationService>();
                 var processed = await service.ProcessPendingAsync(batchSize, stoppingToken);
+                Dhole.WorkerHealth.WorkerReadiness.Record("notification-dispatch", true);
                 if (processed > 0) logger.LogInformation("Processed {Count} notification messages.", processed);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
             catch (Exception ex)
             {
+                Dhole.WorkerHealth.WorkerReadiness.Record("notification-dispatch", false);
                 logger.LogError(ex, "Notification processing cycle failed.");
             }
             await Task.Delay(TimeSpan.FromSeconds(intervalSeconds), stoppingToken);

@@ -38,5 +38,8 @@ builder.Services.AddCustomCodeRedisStreamHandler<MeetingRequestedStreamHandler>(
 builder.Services.AddCustomCodeRedisStreamHandler<MeetingConfirmedStreamHandler>();
 builder.Services.AddHostedService<NotificationProcessingWorker>();
 
+Dhole.WorkerHealth.WorkerReadiness.Install(builder.Services, "notifications-workers");
+Dhole.WorkerHealth.StreamReadiness.Install(builder.Services, builder.Configuration);
+Dhole.WorkerHealth.WorkerReadiness.Require("notification-dispatch", Math.Clamp(Math.Clamp(builder.Configuration.GetValue("Notifications:Worker:PollingIntervalSeconds", 5), 1, 600) * 6, 120, 3600));
 var host = builder.Build();
 await host.RunAsync();
