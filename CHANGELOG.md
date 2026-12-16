@@ -1,3 +1,39 @@
+## [2.1.3] - 2026-12-14
+
+- Report actual notification dispatch and Redis stream cycle readiness with bounded local evidence, including failures and idle cycles. Reuse existing native health checks. CI/staging pending.
+
+## [2.1.2] - 2026-12-13
+
+- Align HTTP/1 and HTTP/2 request header limits with the bounded 128 KiB granular JWT budget used by Gateway and Auth. Retain all existing authorization, realtime and request body limits. CI/staging pending.
+
+## [2.1.1] - 2026-12-13 (reconciliation candidate)
+
+- Preserve master verified build, artifact, lease, production branch and SLO safeguards; restore dedicated production PR build/test workflow. Retain granular NotificationsHub and owner ACL, SMTP safeguards, and release provenance. CI and coordinated staging pending.
+
+## [2.1.0] - 2026-12-12 (partial candidate; not deployable)
+
+- Batch 40: require the Notifications-specific machine route inventory capability and explicit authentication; deny human, legacy, wildcard and conflicting subject claims. Preserve inbox, message, template and SignalR contracts. Coordinated Gateway CI and authenticated staging pending.
+
+## [2.0.0] - 2026-12-12 (partial candidate; not deployable)
+
+- Require independent SignalR ticket, negotiate, transport, subscribe and unsubscribe scopes; retain resource-owner checks and close connections on authentication expiration.
+
+- Require separate personal inbox list, unread-count, read and read-all scopes while retaining recipient identity constraints; no change to SignalR transport or delivery.
+
+- Require six independent administrative message and history endpoint scopes; preserve credential delivery and recipient-owned inbox until separately migrated. Retain existing REST and realtime contracts.
+
+- Require granular signature list and subscription scopes for the fixed Content module SignalR topic, retaining owner REST validation for delivery.
+- Add independent list/detail/create/edit/activation/delete permissions for notification templates; existing REST contracts unchanged; Auth and Web migration required.
+- Breaking Courier realtime authorization candidate: require explicit list and subscription scopes on module join and delivery while preserving per-resource REST ACL, invalidation and existing other module behavior. Coordinated Auth/Courier/Web release and staging pending.
+
+## [1.12.2] - 2026-12-09
+
+- PATCH: El interruptor general de SMTP prevalece sobre la excepción histórica de prealertas; verificación de configuración staging antes de recrear los servicios. CI y staging pendientes.
+
+## [1.12.1] - 2026-12-09
+
+- PATCH: permitir habilitación específica de correo para prealertas operativas sin habilitar correos comerciales en staging; mantiene validación SMTP, idempotencia y protección contra reenvíos ambiguos. CI y staging pendientes.
+
 ## [1.12.0] - 2026-12-07 (candidate)
 
 - Render access buttons from explicit system grants, using a closed system-code mapping and configured HTTPS URLs. No untrusted caller URLs. Legacy callers retain ERP links; Cloud/X4 require configuration.
@@ -10,9 +46,14 @@
 
 - Require a single valid PDF for Courier assignment emails, including test assignments; reject missing or invalid attachments before SMTP and set explicit non-inline base64 MIME attachment encoding. Other notification types retain existing behavior.
 
-## [1.11.0] - 2026-12-04
+## [1.11.0] - 2026-12-04 · DH-20261204-SIGNATURES-ONLY-2000
 
-- Promote the authenticated resource realtime relay and fixed signature-list subscription from staging; preserve production approval interlocks and existing notification APIs.
+- Support fixed, owner-authorized corporate signature list invalidations through the existing NotificationsHub and Redis streams.
+- Master 1.11.0 promoted the authenticated relay and fixed subscription with production approval interlocks and existing notification APIs.
+
+## [1.10.0] - 2026-12-04
+
+- Register Courier Redis resource stream and owner-authorized locker/sequence resources in existing NotificationsHub. Preserve fail-closed runtime flags and all previous audiences. CI/staging pending.
 
 ## [1.9.6] - 2026-12-03
 
@@ -21,6 +62,18 @@
 ## [1.9.5] - 2026-12-01
 
 - Selectively backport hosted exact-image builds, verified artifact download with retry, host lease, dedicated runner and SLO telemetry. Preserve master business baseline and runtime gates.
+
+## [1.9.4] - 2026-12-01
+
+- Offload staging image build and existing predeploy tests to GitHub-hosted CI, verify exact commit artifacts and retain existing host lease and runtime validation. Candidate only; production unchanged.
+
+## [1.9.3] - 2026-12-01
+
+- Route staging/production jobs to dedicated runner pools, coordinate shared host deployment leases and remove per-deploy image pruning. Preserve health checks, migrations and runtime contracts.
+
+## [1.9.2] - 2026-12-01
+
+- Use persistent local base-image and BuildKit cache on automatic staging deployments; refresh upstream base images on manual runs. Bound infrastructure clone and pre-deployment image builds, preserve existing tests and migration checks, and record end-to-end 300-second SLO including runner queue when available.
 
 ## [1.9.1] - 2026-11-23 (DH-20261123-EMAIL-BRAND-433 · identidad Castro Fallas en correos)
 

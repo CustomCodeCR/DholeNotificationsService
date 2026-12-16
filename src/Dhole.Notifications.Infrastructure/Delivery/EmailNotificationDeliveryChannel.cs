@@ -21,7 +21,7 @@ public sealed class EmailNotificationDeliveryChannel(IOptions<EmailOptions> opti
 
     public async Task<NotificationDeliveryResult> SendAsync(NotificationMessage message, NotificationRecipient recipient, CancellationToken cancellationToken = default)
     {
-        if (!_options.Enabled)
+        if (!_options.IsEnabledFor(message.NotificationType, message.EntityType))
             return NotificationDeliveryResult.Failure("SMTP", "email_not_configured", "Email delivery is disabled.", retryable: false);
         if (string.IsNullOrWhiteSpace(_options.Host) || string.IsNullOrWhiteSpace(_options.FromAddress))
             return NotificationDeliveryResult.Failure("SMTP", "email_configuration_invalid", "SMTP host and FromAddress are required.", retryable: false);

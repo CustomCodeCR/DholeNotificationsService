@@ -128,6 +128,23 @@ public sealed class NotificationRealtimeF6AudienceTests
     }
 
     [TestMethod]
+    public void Courier_module_requires_explicit_view_and_subscription_scopes()
+    {
+        var locker = new RealtimeResource("courier.miami-locker", Guid.NewGuid());
+        Assert.IsTrue(ResourceRealtimePolicy.TryModuleFor(locker, out var module));
+        ClaimsPrincipal With(params string[] scopes) => new(new ClaimsIdentity(
+            scopes.Select(scope => new Claim("scope", scope)), "jwt"));
+        Assert.IsFalse(ResourceRealtimePolicy.CanJoinModule(module, null));
+        Assert.IsFalse(ResourceRealtimePolicy.CanJoinModule(module, With("courier.miami-locker.read")));
+        Assert.IsFalse(ResourceRealtimePolicy.CanJoinModule(module, With("galago.courier.lockers.view")));
+        Assert.IsFalse(ResourceRealtimePolicy.CanJoinModule(module, With("galago.courier.lockers.subscribe")));
+        Assert.IsFalse(ResourceRealtimePolicy.CanJoinModule(module, With("galago.courier.lockers.view", "galago.courier.lockers.subscribe-other")));
+        Assert.IsTrue(ResourceRealtimePolicy.CanJoinModule(module, With("galago.courier.lockers.view", "galago.courier.lockers.subscribe")));
+        Assert.IsTrue(ResourceRealtimePolicy.CanJoinModule(module, With("galago.courier.lockers.view galago.courier.lockers.subscribe")));
+        Assert.IsFalse(ResourceRealtimePolicy.CanJoinModule(new RealtimeResource("module.courier", Guid.NewGuid()), With("galago.courier.lockers.view", "galago.courier.lockers.subscribe")));
+    }
+
+    [TestMethod]
     public void Push_uses_only_server_validated_recipient_and_never_broadcasts()
     {
         var user = Guid.NewGuid();

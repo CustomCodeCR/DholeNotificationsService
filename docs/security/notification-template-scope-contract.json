@@ -1,0 +1,41 @@
+{
+  "status": "candidate",
+  "endpoints": [
+    {
+      "method": "GET",
+      "route": "/api/notifications/templates/",
+      "scope": "dhole.notifications.templates.view",
+      "action": "Consultar plantillas"
+    },
+    {
+      "method": "GET",
+      "route": "/api/notifications/templates/{id:guid}",
+      "scope": "dhole.notifications.templates.view-detail",
+      "action": "Consultar detalle de plantilla"
+    },
+    {
+      "method": "POST",
+      "route": "/api/notifications/templates/",
+      "scope": "dhole.notifications.templates.create",
+      "action": "Crear plantilla"
+    },
+    {
+      "method": "PUT",
+      "route": "/api/notifications/templates/{id:guid}",
+      "scope": "dhole.notifications.templates.edit",
+      "action": "Editar plantilla"
+    },
+    {
+      "method": "PATCH",
+      "route": "/api/notifications/templates/{id:guid}/active",
+      "scope": "dhole.notifications.templates.set-active",
+      "action": "Activar o desactivar plantilla"
+    },
+    {
+      "method": "DELETE",
+      "route": "/api/notifications/templates/{id:guid}",
+      "scope": "dhole.notifications.templates.delete",
+      "action": "Eliminar plantilla"
+    }
+  ]
+}

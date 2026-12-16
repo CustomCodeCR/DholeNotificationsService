@@ -44,19 +44,19 @@ internal static class NotificationMessageEndpoints
 
         group.MapGet("/{id:guid}", async (Guid id, INotificationApplicationService service, CancellationToken ct)
             => await service.GetMessageAsync(id, ct) is { } item ? Results.Ok(item) : Results.NotFound())
-            .RequireScope(NotificationsScopeNames.MessagesView);
+            .RequireScope(NotificationsScopeNames.MessagesViewDetail);
 
         group.MapPost("/{id:guid}/cancel", async (Guid id, INotificationApplicationService service, HttpContext context, CancellationToken ct)
             => await service.CancelMessageAsync(id, context.GetCurrentUserId(), ct) ? Results.NoContent() : Results.NotFound())
-            .RequireScope(NotificationsScopeNames.MessagesCreate);
+            .RequireScope(NotificationsScopeNames.MessagesCancel);
 
         group.MapGet("/history/entity", async (string entityType, string entityId, int pageNumber, int pageSize, INotificationApplicationService service, CancellationToken ct)
             => Results.Ok(await service.BrowseByEntityAsync(entityType, entityId, pageNumber, pageSize, ct)))
-            .RequireScope(NotificationsScopeNames.HistoryView);
+            .RequireScope(NotificationsScopeNames.HistoryEntityView);
 
         group.MapGet("/history/recipient", async (string recipient, int pageNumber, int pageSize, INotificationApplicationService service, CancellationToken ct)
             => Results.Ok(await service.BrowseByRecipientAsync(recipient, pageNumber, pageSize, ct)))
-            .RequireScope(NotificationsScopeNames.HistoryView);
+            .RequireScope(NotificationsScopeNames.HistoryRecipientView);
 
         return app;
     }

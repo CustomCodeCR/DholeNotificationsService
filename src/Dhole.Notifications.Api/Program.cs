@@ -1,3 +1,4 @@
+using Dhole.Notifications.Api.Authorization;
 using Dhole.Notifications.Api.Hubs;
 using CustomCodeFramework.Redis.Abstractions;
 using Dhole.Notifications.Api.Middleware;
@@ -15,6 +16,12 @@ using Dhole.Notifications.Persistence.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+// Match the finite ecosystem header budget for granular JWT claims.
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestHeadersTotalSize = 128 * 1024;
+    options.Limits.Http2.MaxRequestHeaderFieldSize = 128 * 1024;
+});
 const string CorsPolicyName = "DholeWebCors";
 
 builder.Services.AddCustomCodeApiWithSwagger(title: "Dhole Notifications Service", version: "v1");
@@ -44,7 +51,6 @@ if (new NotificationsRealtimeRuntime(builder.Configuration).Enabled)
     builder.Services.AddHostedService<NotificationsResourceStreamConsumer>();
     builder.Services.AddHostedService<AuthSecurityRealtimeRelay>();
 }
-
 builder.Services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
 builder.Services.AddApplication();
 builder.Services.AddPersistence(builder.Configuration);
@@ -71,6 +77,10 @@ builder.Services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.Authenticatio
                 context.Token = context.Request.Query["access_token"];
             }
         }
+        // The token is only retained in the connection registry for owner
+        // ACL checks while the pilot socket is connected. Never log it.
+        if (!string.IsNullOrWhiteSpace(context.Token))
+            context.HttpContext.Items["Dhole.Notifications.UniversalBearer"] = context.Token;
     };
 });
 
@@ -87,7 +97,7 @@ app.MapGrpcService<NotificationsGrpcService>();
 app.MapNotificationTemplateEndpoints();
 app.MapNotificationMessageEndpoints();
 app.MapNotificationInboxEndpoints();
-app.MapHub<NotificationsHub>("/api/notifications/hub");
+app.MapScopedNotificationsHub();
 
 // The long Auth JWT is sent only in an Authorization header. The browser uses
 // the returned opaque ticket for the WebSocket upgrade; it expires after 60s.
@@ -105,7 +115,7 @@ app.MapPost("/api/notifications/hub/ticket", async (HttpContext context, ICacheS
         cache, accessToken, context.RequestAborted);
     context.Response.Headers.CacheControl = "no-store";
     return Results.Ok(new { ticket, expiresInSeconds = HubAccessTicketStore.LifetimeSeconds });
-}).RequireAuthorization();
+}).RequireScope(NotificationsScopeNames.HubTicketCreate);
 
 using (var scope = app.Services.CreateScope())
 {
@@ -136,5 +146,22 @@ using (var scope = app.Services.CreateScope())
         WHERE user_id IS NOT NULL;
         """);
 }
+
+// Dhole API Manager: authenticated runtime inventory, not a public proxy.
+app.MapGet("/api/internal/third-party-route-catalog", (HttpContext http) =>
+{
+    if (!RouteCatalogAuthorization.Allows(http)) return (IResult)Results.StatusCode(StatusCodes.Status403Forbidden);
+    var routes = new List<object>();
+    foreach (var source in ((Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)app).DataSources)
+        foreach (var endpoint in source.Endpoints.OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>())
+        {
+            var methods = endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods;
+            if (methods is null || endpoint.RoutePattern.RawText is not { } path) continue;
+            foreach (var method in methods)
+                if (method is "GET" or "POST" or "PUT" or "PATCH" or "DELETE")
+                    routes.Add(new { method, path = "/" + path.TrimStart('/') });
+        }
+    return (IResult)Results.Ok(routes);
+}).RequireAuthorization().ExcludeFromDescription();
 
 app.Run();
