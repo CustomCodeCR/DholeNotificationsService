@@ -51,4 +51,15 @@ public sealed class CorporateEmailLayoutTests
         Assert.IsFalse(result.Body.Contains("#14765c", StringComparison.OrdinalIgnoreCase));
     }
 
+    [DataTestMethod]
+    [DataRow("pricing.rate.accepted.idtra-confirmed", "IDTRA generado exitosamente")]
+    [DataRow("pricing.rate.accepted.idtra-linked", "Cotización vinculada exitosamente")]
+    public void ConfirmedOpeningUsesCorporateHeadlines(string type, string title)
+    {
+        var result = CorporateEmailLayout.Apply(new RenderedNotification("Subject", "<p>IDTRA13104</p>"), type);
+        StringAssert.Contains(System.Net.WebUtility.HtmlDecode(result.Body), title);
+        StringAssert.Contains(result.Body, "IDTRA13104");
+        StringAssert.Contains(result.Body, CorporateEmailLayout.Marker);
+        Assert.AreEqual("Subject", result.Subject);
+    }
 }
