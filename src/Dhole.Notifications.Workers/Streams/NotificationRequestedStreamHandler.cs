@@ -22,6 +22,12 @@ internal sealed class NotificationRequestedStreamHandler(
                 throw new InvalidOperationException("Notification stream payload is empty.");
             using var document = JsonDocument.Parse(envelope.PayloadJson);
             var root = document.RootElement;
+            if (GetString(root, "notificationType") is "pricing.rate.accepted.idtra-pending"
+                or "pricing.rate.accepted.opening" or "pricing.rate.accepted.notice")
+            {
+                logger.LogInformation("Discarded obsolete manual-opening event {MessageId}.", envelope.MessageId);
+                return;
+            }
             var recipients = new List<NotificationRecipientRequest>();
             if (TryProperty(root, "recipients", out var recipientsElement) && recipientsElement.ValueKind == JsonValueKind.Array)
             {

@@ -33,9 +33,12 @@ public static class CorporateEmailLayout
                 .Replace("\r", "\n", StringComparison.Ordinal)
                 .Replace("\n", "<br />", StringComparison.Ordinal);
 
-        var title = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(rendered.Subject)
-            ? "Notificación de DHOLE"
-            : rendered.Subject.Trim());
+        var title = WebUtility.HtmlEncode(notificationType switch
+        {
+            "pricing.rate.accepted.idtra-confirmed" => "IDTRA generado exitosamente",
+            "pricing.rate.accepted.idtra-linked" => "Cotización vinculada exitosamente",
+            _ => string.IsNullOrWhiteSpace(rendered.Subject) ? "Notificación de DHOLE" : rendered.Subject.Trim()
+        });
         var category = LabelFor(notificationType);
         var html = $"""
             <!DOCTYPE html>
@@ -81,6 +84,9 @@ public static class CorporateEmailLayout
 
     private static string LabelFor(string? type)
     {
+        if (type == "pricing.rate.accepted.idtra-confirmed") return "COTIZACIÓN ACEPTADA · APERTURA AUTOMÁTICA";
+        if (type == "pricing.rate.accepted.idtra-linked") return "COTIZACIÓN ACEPTADA · VINCULACIÓN";
+        if (type == "pricing.rate.accepted.opening-error") return "ALERTA · APERTURA AUTOMÁTICA";
         var value = type ?? string.Empty;
         if (value.Contains("overdue", StringComparison.OrdinalIgnoreCase)
             || value.Contains("expired", StringComparison.OrdinalIgnoreCase)
