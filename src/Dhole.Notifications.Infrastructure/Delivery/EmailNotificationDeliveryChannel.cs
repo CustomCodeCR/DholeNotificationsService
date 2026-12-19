@@ -21,6 +21,10 @@ public sealed class EmailNotificationDeliveryChannel(IOptions<EmailOptions> opti
 
     public async Task<NotificationDeliveryResult> SendAsync(NotificationMessage message, NotificationRecipient recipient, CancellationToken cancellationToken = default)
     {
+        if (message.NotificationType is "pricing.rate.accepted.idtra-pending"
+            or "pricing.rate.accepted.opening" or "pricing.rate.accepted.notice")
+            return NotificationDeliveryResult.Failure("SMTP", "obsolete_opening_notification",
+                "Replaced by confirmed operational opening notifications.", retryable: false);
         if (!_options.IsEnabledFor(message.NotificationType, message.EntityType))
             return NotificationDeliveryResult.Failure("SMTP", "email_not_configured", "Email delivery is disabled.", retryable: false);
         if (string.IsNullOrWhiteSpace(_options.Host) || string.IsNullOrWhiteSpace(_options.FromAddress))
